@@ -1,72 +1,104 @@
-# Módulo 2: Operativos de esterilización y chipeo (ES3)
+# Módulo 2: Operativos de esterilización y chipeo (ES4)
 
-Sistema municipal de tenencia responsable de mascotas, Antofagasta. Sección IEI-C1.
-Este módulo gestiona operativos de esterilización y microchip: creación de operativos con cupos,
-inscripción de animales (con lista de espera), confirmación, cancelación y registro de la atención.
+Sistema municipal de tenencia responsable de mascotas, Antofagasta.
+Sección IEI-C1.
 
-- Prototipo desplegado: https://iei-c2-m2.onrender.com
+El módulo permite gestionar operativos de esterilización y microchip, inscribir animales, administrar cupos, confirmar y cancelar inscripciones y registrar atenciones veterinarias.
+
+## Enlaces
+
+- Prototipo: https://iei-c2-m2.onrender.com
 - Repositorio: https://github.com/Woskrex/iei-c2-m2
 - Taiga: https://tree.taiga.io/project/yonah-ti3043-iei-c1-m2
+- Video demostrativo: Pendiente
+- Diapositivas: Pendiente
+- SHA del commit demostrado: Pendiente
 
 ## Tecnologías
 
-Node.js 18 o superior, Express, MongoDB Atlas (base propia `tr_operativos`) y una interfaz web simple en `public/`.
-Se despliega en Render (PaaS). El inicio de sesión y la validación del token los entrega el núcleo del docente.
+- Node.js 20.19 o superior.
+- Express.
+- MongoDB Atlas.
+- HTML, CSS y JavaScript.
+- Render.
+- Autenticación mediante el núcleo del docente.
 
-## Cómo ejecutarlo en local
+## Instrucciones de ejecución
 
-```
+Clonar el repositorio e instalar las dependencias:
+
+```bash
 git clone https://github.com/Woskrex/iei-c2-m2.git
 cd iei-c2-m2
 npm install
 ```
 
-Crear un archivo `.env` (no se sube al repositorio) copiando `.env.example` y completando `MONGODB_URI`:
+Crear un archivo .env copiando .env.example y configurar las siguientes variables:
 
-```
+```env
 PORT=3000
 NUCLEO_URL=https://nucleo-tr.onrender.com
 M1_URL=https://nucleo-tr.onrender.com
-MONGODB_URI=<cadena de conexión de MongoDB Atlas>
+MONGODB_URI=<cadena de conexión propia>
 ```
 
-Cargar datos de prueba (borra y recrea las colecciones del módulo) y arrancar:
+Utilizar una base de datos de prueba independiente.
 
-```
+Cargar los datos iniciales:
+
+```bash
 node scripts/sembrar.js
+```
+
+Advertencia: este comando elimina los datos existentes de las colecciones del módulo.
+
+Iniciar el servidor:
+
+```bash
 npm start
 ```
 
-Abrir http://localhost:3000. Para repetir las peticiones de `entrega.json`: `node scripts/verificar.js http://localhost:3000`
-(después volver a ejecutar `node scripts/sembrar.js`).
+Abrir http://localhost:3000 en el navegador.
 
-## Usuarios de prueba (clave común: tenencia2026)
+## Usuarios de prueba
+
+Contraseña común: tenencia2026
 
 | Perfil | RUT |
 |---|---|
-| funcionario | 17777777-3 |
-| vecino | 11111111-1 |
-| veterinario | 15555555-6 |
-| comunitario | 13333333-9 |
+| Funcionario | 17777777-3 |
+| Vecino | 11111111-1 |
+| Veterinario | 15555555-6 |
+| Comunitario | 13333333-9 |
+
+## Historias de usuario
+
+| ID | Historia | Responsable GitHub | Estado |
+|---|---|---|---|
+| HU-01 | Como funcionario quiero crear operativos para organizar las jornadas de esterilización y chipeo. | Nafe2001 | Funciona |
+| HU-03 | Como vecino quiero consultar los operativos disponibles para encontrar una jornada adecuada para mi mascota. | Woskrex | Funciona |
+| HU-04 | Como vecino quiero inscribir a mi animal para acceder a los servicios del operativo. | ProfeZ7z | Funciona |
+| HU-06 | Como vecino quiero cancelar mi inscripción para liberar el cupo cuando no pueda asistir. | RodrigoZepeda2480 | Funciona |
+| HU-08 | Como funcionario quiero confirmar inscripciones para organizar la asistencia al operativo. | RodrigoZepeda2480 | Funciona |
+| HU-09 | Como veterinario quiero registrar la asistencia y el resultado de la atención para mantener un registro del procedimiento. | axelmtapia-cloud | Funciona |
+
+Los estados corresponden al README de la ES3 y están sujetos a verificación final.
 
 ## Endpoints
 
-| Método | Ruta | Perfil | Historia |
-|---|---|---|---|
-| POST | /api/operativos/operativos | funcionario | HU-01 |
-| GET | /api/operativos/operativos?sedeId&fecha&page&limit | cualquiera con token | HU-03 |
-| POST | /api/operativos/inscripciones | vecino, comunitario | HU-04 |
-| PATCH | /api/operativos/inscripciones/{id} | vecino, comunitario, funcionario | HU-06, HU-08 |
-| POST | /api/operativos/atenciones | veterinario | HU-09 |
-
-Errores con el formato `{"error": {"codigo", "mensaje"}}`. Sin token responde 401 y con perfil incorrecto 403.
-
-## Historias implementadas
-
-| Historia | Responsable | Estado |
+| Método | Ruta | Historia |
 |---|---|---|
-| HU-01 Crear operativo | Fernando Villagran | Funciona |
-| HU-03 Consultar operativos | Brian Burgos | Funciona |
-| HU-04 Inscribir animal | Zahir Gallardo | Funciona |
-| HU-06 Cancelar y HU-08 Confirmar | Rodrigo Zepeda | Funciona |
-| HU-09 Registrar atención | Axel Muñoz | Funciona |
+| POST | /api/operativos/operativos | HU-01 |
+| GET | /api/operativos/operativos | HU-03 |
+| POST | /api/operativos/inscripciones | HU-04 |
+| PATCH | /api/operativos/inscripciones/{id} | HU-06 y HU-08 |
+| POST | /api/operativos/atenciones | HU-09 |
+
+## Seguridad
+
+- Autenticación mediante token.
+- Control de acceso según el perfil del usuario.
+- Validación de datos de entrada.
+- Control de propiedad de las inscripciones.
+- Validación de las transiciones de estado.
+- Variables de entorno para proteger las credenciales.
