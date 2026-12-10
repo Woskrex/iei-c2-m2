@@ -12,7 +12,7 @@ El módulo permite gestionar operativos de esterilización y microchip, inscribi
 - Taiga: https://tree.taiga.io/project/yonah-ti3043-iei-c1-m2
 - Video demostrativo: Pendiente
 - Diapositivas: Pendiente
-- SHA del commit demostrado: Pendiente
+- SHA del commit demostrado: 84305137f70d06625d6c5ad4b7cf00d11cd66b2e
 
 ## Tecnologías
 
