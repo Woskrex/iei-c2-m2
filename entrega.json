@@ -47,6 +47,18 @@
         "esperado": 200
       }
     },
+        {
+      "id": "HU-08",
+      "titulo": "Confirmar inscripción",
+      "responsable": "RodrigoZepeda2480",
+      "verificacion": {
+        "metodo": "PATCH",
+        "ruta": "/api/operativos/inscripciones/I-000001",
+        "perfil": "funcionario",
+        "cuerpo": { "estado": "confirmada" },
+        "esperado": 200
+      }
+    },
     {
       "id": "HU-09", "titulo": "Registrar asistencia y resultado", "responsable": "axelmtapia-cloud",
       "verificacion": {
