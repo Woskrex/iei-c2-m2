@@ -77,6 +77,8 @@
       outline: none;
       transition: border .2s, box-shadow .2s;
     }
+    #sedeIdConsulta[hidden] { display: none; }
+    #estadoSedes { display: block; margin: 0 0 12px; color: #40566d; }
     input:focus, select:focus {
       border-color: #2684c7;
       box-shadow: 0 0 4px rgba(38, 132, 199, .25);
@@ -205,7 +207,12 @@
       <h2>Consultar operativos disponibles</h2>
 
       <label for="sedeIdConsulta">Sede:</label>
-      <input id="sedeIdConsulta" placeholder="Ej: SV-01">
+      <select id="listaSedes" aria-describedby="estadoSedes" onchange="cambiarSedeConsulta()">
+        <option value="">Todas las sedes</option>
+        <option value="__manual__">Introducir código de sede</option>
+      </select>
+      <input id="sedeIdConsulta" placeholder="Ej: SV-01" hidden aria-label="Código de sede">
+      <small id="estadoSedes" role="status"></small>
 
       <label for="fecha">Fecha:</label>
       <input id="fecha" type="date">
@@ -241,9 +248,8 @@
           placeholder="Sede (ej. SV-01)"
           required>
 
-        <input id="fechaHora"
-          placeholder="Fecha ISO futura (ej. 2026-12-20T14:00:00.000Z)"
-          required>
+        <label for="fechaHora">Fecha y hora del operativo:</label>
+        <input id="fechaHora" type="datetime-local" required>
 
         <input id="veterinarioRut"
           placeholder="RUT veterinario (ej. 15555555-6)"
@@ -380,6 +386,7 @@
       document.getElementById('login').hidden = true;
       document.getElementById('app').hidden = false;
       ajustarPorPerfil();
+      cargarSedes();
 
     }
 
@@ -405,6 +412,8 @@
       document.getElementById('cupoEst').value = 5;
       document.getElementById('cupoChip').value = 5;
 
+      document.getElementById('listaSedes').value = '';
+      cambiarSedeConsulta();
       document.getElementById('sedeIdConsulta').value = '';
       document.getElementById('fecha').value = '';
 
@@ -418,6 +427,58 @@
 
       alert('Sesión cerrada correctamente');
 
+    }
+
+    // Catálogo de sedes: muestra el código y nombre sin inventar registros.
+    function cambiarSedeConsulta() {
+      const lista = document.getElementById('listaSedes');
+      const campo = document.getElementById('sedeIdConsulta');
+      campo.hidden = lista.value !== '__manual__';
+      if (campo.hidden) campo.value = lista.value;
+      else campo.value = '';
+    }
+
+    async function cargarSedes() {
+      const lista = document.getElementById('listaSedes');
+      const aviso = document.getElementById('estadoSedes');
+      const tokenActual = token;
+      aviso.textContent = 'Cargando sedes…';
+      try {
+        const sedes = new Map();
+        for (let page = 1; page <= 100; page++) {
+          const url = NUCLEO + '/api/nucleo/catalogos/sedes?page=' + page + '&limit=100';
+          const r = await fetch(url, {
+            headers: { Authorization: 'Bearer ' + tokenActual },
+            signal: AbortSignal.timeout(8000)
+          });
+          if (!r.ok) throw new Error('Catálogo no disponible');
+          const d = await r.json();
+          const datos = Array.isArray(d) ? d : (d.datos ?? d.sedes ?? d.items ?? d.data ?? d.results);
+          if (!Array.isArray(datos)) throw new Error('Formato de catálogo desconocido');
+          const prev = sedes.size;
+          for (const sede of datos) {
+            const id = sede.sedeId ?? sede.id ?? sede.codigo;
+            const nombre = sede.nombre ?? sede.name ?? sede.nombreSede;
+            if (typeof id === 'string' && id && typeof nombre === 'string' && nombre) {
+              sedes.set(id, nombre);
+            }
+          }
+          if (Array.isArray(d) || !Number.isFinite(d.total) || sedes.size >= d.total) break;
+          if (sedes.size === prev || page === 100) throw new Error('Catálogo incompleto');
+        }
+        if (!sedes.size) throw new Error('No hay sedes disponibles');
+        if (token !== tokenActual) return;
+        lista.replaceChildren(new Option('Todas las sedes', ''));
+        for (const [id, nombre] of sedes) lista.add(new Option(id + ' — ' + nombre, id));
+        lista.add(new Option('Introducir código de sede', '__manual__'));
+        cambiarSedeConsulta();
+        aviso.textContent = '';
+      } catch (error) {
+        if (token !== tokenActual) return;
+        lista.replaceChildren(new Option('Todas las sedes', ''), new Option('Introducir código de sede', '__manual__'));
+        cambiarSedeConsulta();
+        aviso.textContent = 'No se pudo cargar el catálogo. Puedes introducir el código manualmente.';
+      }
     }
 
     // Función general para consumir la API
@@ -444,11 +505,17 @@
 
       event.preventDefault();
 
+      const fecha = new Date(document.getElementById('fechaHora').value);
+      if (Number.isNaN(fecha.getTime()) || fecha <= new Date()) {
+        document.getElementById('salida').textContent = 'Selecciona una fecha y hora futuras.';
+        return;
+      }
+
       const cuerpo = {
 
         sedeId: document.getElementById('sedeIdCrear').value.trim(),
 
-        fechaHora: document.getElementById('fechaHora').value.trim(),
+        fechaHora: fecha.toISOString(),
 
         veterinarioRut: document.getElementById('veterinarioRut').value.trim(),
 
