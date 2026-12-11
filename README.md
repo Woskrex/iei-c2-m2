@@ -10,9 +10,9 @@ El módulo permite gestionar operativos de esterilización y microchip, inscribi
 - Prototipo: https://iei-c2-m2.onrender.com
 - Repositorio: https://github.com/Woskrex/iei-c2-m2
 - Taiga: https://tree.taiga.io/project/yonah-ti3043-iei-c1-m2
-- Video demostrativo: Pendiente
+- Video demostrativo: https://youtu.be/hfTltZhDYz0?si=gfH0jmGXdwDInPJz
 - Diapositivas: Pendiente
-- SHA del commit demostrado: 84305137f70d06625d6c5ad4b7cf00d11cd66b2e
+- SHA del commit demostrado: 1cb34f6003e42f20a89189e6154aabee6caf4a92
 
 ## Tecnologías
 
